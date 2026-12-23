@@ -1,4 +1,12 @@
-# Willow Lane | AI Voice Receptionist
+[![Willow Lane · AI voice receptionist](docs/media/willow-banner.jpg)](https://ashiqnm.cuddlytortoise512.chatgpt.site/#watch-willow-lane)
+
+[**Watch the 1:38 walkthrough**](https://ashiqnm.cuddlytortoise512.chatgpt.site/#watch-willow-lane) &nbsp; · &nbsp; [Code walkthrough](EXPLAIN.md) &nbsp; · &nbsp; [Workflow setup](N8N.md) &nbsp; · &nbsp; [Ashiq’s portfolio](https://ashiqnm.cuddlytortoise512.chatgpt.site/)
+
+# Willow Lane · AI voice receptionist
+
+**“Yes, but change the day.”** The receptionist treats this as a correction. It keeps the caller’s name and time, checks the new day and asks for a fresh confirmation before booking.
+
+Try the conversation in practice mode without an API key. The walkthrough replays the Python service’s responses using a fictional patient.
 
 A fictional UK GP receptionist for a local Windows demo. Use made-up names and questions. No real appointments, medical advice, clinical triage, NHS connection or external calls to a surgery.
 
