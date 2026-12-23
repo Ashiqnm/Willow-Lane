@@ -1,6 +1,6 @@
-[![Willow Lane · AI voice receptionist](docs/media/willow-banner.jpg)](https://ashiqnm.cuddlytortoise512.chatgpt.site/#watch-willow-lane)
+[![Willow Lane · AI voice receptionist](docs/media/willow-banner.jpg)](https://ashiqnm.github.io/ashiqportfolio/#watch-willow-lane)
 
-[**Watch the 1:38 walkthrough**](https://ashiqnm.cuddlytortoise512.chatgpt.site/#watch-willow-lane) &nbsp; · &nbsp; [Code walkthrough](EXPLAIN.md) &nbsp; · &nbsp; [Workflow setup](N8N.md) &nbsp; · &nbsp; [Ashiq’s portfolio](https://ashiqnm.cuddlytortoise512.chatgpt.site/)
+[**Watch the 1:38 walkthrough**](https://ashiqnm.github.io/ashiqportfolio/#watch-willow-lane) &nbsp; · &nbsp; [Code walkthrough](EXPLAIN.md) &nbsp; · &nbsp; [Workflow setup](N8N.md) &nbsp; · &nbsp; [Ashiq’s portfolio](https://ashiqnm.github.io/ashiqportfolio/)
 
 # Willow Lane · AI voice receptionist
 
