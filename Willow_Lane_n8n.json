@@ -1,0 +1,197 @@
+{
+  "name": "Willow Lane - GP Voice Receptionist",
+  "nodes": [
+    {
+      "name": "Test a parking question",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -200
+      ],
+      "parameters": {},
+      "id": "5c10a6a2-112d-4499-9b6e-888000000001"
+    },
+    {
+      "name": "Chat with Willow",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -620,
+        20
+      ],
+      "parameters": {
+        "public": false,
+        "options": {
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "5c10a6a2-112d-4499-9b6e-888000000002",
+      "webhookId": "90ba9074-ec56-4738-ac1e-76f26cc4755c"
+    },
+    {
+      "name": "Voice or text from Chrome",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -620,
+        250
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "willow-lane-turn",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "id": "5c10a6a2-112d-4499-9b6e-888000000003",
+      "webhookId": "29bbd436-c485-4a73-bbaa-47dcc1ebed1e"
+    },
+    {
+      "name": "Prepare caller turn",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -325,
+        20
+      ],
+      "parameters": {
+        "jsCode": "// The webhook supplies body.text. Built-in chat supplies chatInput.\nconst data = $input.first().json;\nconst input = data.body ?? data;\nconst manual = Object.keys(data).length === 0;\nconst text = manual ? 'Where can I park?' : (input.text ?? input.chatInput);\nconst sessionId = manual ? 'manual-demo' : input.sessionId;\nif (typeof text !== 'string' || !text.trim() || text.length > 300)\n  throw new Error('Provide 1 to 300 characters in text or chatInput.');\nif (typeof sessionId !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(sessionId))\n  throw new Error('Provide a sessionId with letters, numbers, hyphens or underscores.');\nreturn [{json: {text: text.trim(), sessionId}}];"
+      },
+      "id": "5c10a6a2-112d-4499-9b6e-888000000004"
+    },
+    {
+      "name": "Python safety, FAQ and booking",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -55,
+        20
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:51762/api/turn",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({text: $json.text, sessionId: $json.sessionId}) }}",
+        "options": {
+          "timeout": 36000
+        }
+      },
+      "id": "5c10a6a2-112d-4499-9b6e-888000000005",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Return reply and timing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        225,
+        20
+      ],
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nif (typeof r.reply !== 'string' || !r.source || !r.free) {\n  // A failed bridge must never claim a booking succeeded.\n  const t = $('Prepare caller turn').first().json.text;\n  const urgent = /chest pain|pain in (my |the )?chest|can't breathe|cannot breathe|not breathing|heart attack|stroke|unconscious|severe bleeding|emergency/i.test(t);\n  const reply = urgent ? 'This could be an emergency. In the UK, call 999 now.' :\n    'I cannot verify the booking status. Please check the Willow Lane Python server.';\n  return [{json:{reply,output:reply,source:urgent?'emergency':'bridge-offline',score:null,ms:0,free:{},pending:false,draft:null}}];\n}\nreturn [{json:{...r,output:r.reply}}];"
+      },
+      "id": "5c10a6a2-112d-4499-9b6e-888000000006"
+    },
+    {
+      "name": "Start here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -660,
+        -535
+      ],
+      "parameters": {
+        "width": 550,
+        "height": 245,
+        "color": 5,
+        "content": "## Willow Lane • one local server\n1. Double-click **Start-n8n.cmd** in the project folder. Leave it open.\n2. In this workflow, click **Execute workflow** for a parking example or **Open chat** to type.\n3. Activate this workflow for Chrome voice. The browser sends one turn per request.\n4. Use fictional data only. There are no keys in this file."
+      },
+      "id": "5c10a6a2-112d-4499-9b6e-888000000007"
+    },
+    {
+      "name": "How it works",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        -330
+      ],
+      "parameters": {
+        "width": 640,
+        "height": 230,
+        "color": 7,
+        "content": "## Why the Python step?\nEvery turn uses one Python policy for emergencies, read-back, confirmation and checking slots. Gemini is optional. Only Python can make a booking. The chat panel reads **output**. The voice page also gets **source**, **ms**, **free** and **draft**.\n   \nLocal Windows n8n, port 5678 • Flask, port 51762 • No Docker required."
+      },
+      "id": "5c10a6a2-112d-4499-9b6e-888000000008"
+    }
+  ],
+  "connections": {
+    "Test a parking question": {
+      "main": [
+        [
+          {
+            "node": "Prepare caller turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat with Willow": {
+      "main": [
+        [
+          {
+            "node": "Prepare caller turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice or text from Chrome": {
+      "main": [
+        [
+          {
+            "node": "Prepare caller turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare caller turn": {
+      "main": [
+        [
+          {
+            "node": "Python safety, FAQ and booking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Python safety, FAQ and booking": {
+      "main": [
+        [
+          {
+            "node": "Return reply and timing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "tags": []
+}

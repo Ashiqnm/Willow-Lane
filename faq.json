@@ -1,0 +1,52 @@
+[
+  {
+    "id": "hours", "question": "What time do you open? What are the surgery opening and closing hours?",
+    "topics": ["open", "opening", "close", "closing", "hours", "shut"],
+    "answer": "Willow Lane Surgery opens at 8 am and closes at 6 pm, Monday to Friday. We are closed on weekends."
+  },
+  {
+    "id": "parking", "question": "Where can I park? Is there a car park at the surgery?",
+    "topics": ["parking", "park", "carpark"],
+    "answer": "Free patient parking is behind the surgery. Enter from Willow Lane and follow the blue signs."
+  },
+  {
+    "id": "repeats", "question": "How do I order a repeat prescription or request a refill?",
+    "topics": ["repeat prescription", "repeat prescriptions", "refill", "renew my prescription", "repeat medication"],
+    "answer": "To order a repeat prescription, use our demo patient portal or drop a written request into the box at reception. Allow two working days."
+  },
+  {
+    "id": "address", "question": "Where is the surgery located? What is your address?",
+    "topics": ["address", "located", "location", "directions", "find you", "where are you", "where is the surgery"],
+    "answer": "Our fictional address is 12 Willow Lane, Fernbrook, opposite the village library."
+  },
+  {
+    "id": "register", "question": "How do I register as a new patient?",
+    "topics": ["register", "registration", "new patient", "join"],
+    "answer": "Ask reception for a new patient registration form. The team will explain how to return it."
+  },
+  {
+    "id": "access", "question": "Is there wheelchair access or a step-free entrance?",
+    "topics": ["wheelchair", "step free", "ramp", "accessible entrance"],
+    "answer": "There is a ramp at the main entrance and a wheelchair-accessible toilet on the ground floor."
+  },
+  {
+    "id": "interpreter", "question": "Can I request an interpreter or language support?",
+    "topics": ["interpreter", "translation", "translator", "language support"],
+    "answer": "Please tell reception which language you need when arranging your appointment so the team can request an interpreter."
+  },
+  {
+    "id": "results", "question": "How do I check my test results?",
+    "topics": ["test results", "blood results", "lab results", "test result"],
+    "answer": "Check the results section in the demo patient portal or contact reception. This demo cannot access personal results."
+  },
+  {
+    "id": "cancel", "question": "How can I cancel an existing appointment?",
+    "topics": ["cancel", "cancellation"],
+    "answer": "To cancel an existing appointment, contact reception. This demo can only discard an unfinished booking."
+  },
+  {
+    "id": "checkin", "question": "How do I check in when I arrive for my appointment?",
+    "topics": ["check in", "arrive", "arrival", "checkin"],
+    "answer": "Check in at the reception desk when you arrive. Please arrive five minutes before your appointment."
+  }
+]

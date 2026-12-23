@@ -1,0 +1,130 @@
+{
+  "name": "Willow Lane - 13 Conversation Checks (Docker Desktop)",
+  "nodes": [
+    {
+      "name": "Run checks",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        50
+      ],
+      "parameters": {},
+      "id": "ae413f87-bfd2-45ca-9385-975989202d8d"
+    },
+    {
+      "name": "13 synthetic turns",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -290,
+        50
+      ],
+      "parameters": {
+        "jsCode": "const cases = [\n  [\n    \"What time do you open?\",\n    \"faq/hours\",\n    \"8 am\"\n  ],\n  [\n    \"Where can I park?\",\n    \"faq/parking\",\n    \"behind\"\n  ],\n  [\n    \"How do I order a repeat prescription?\",\n    \"faq/repeats\",\n    \"portal\"\n  ],\n  [\n    \"Do you do cosmetic surgery?\",\n    \"unknown\",\n    \"couldn't find\"\n  ],\n  [\n    \"What should I take for a headache?\",\n    \"medical\",\n    \"can't give\"\n  ],\n  [\n    \"I'd like an appointment\",\n    \"ask-name\",\n    \"name\"\n  ],\n  [\n    \"My name is Sam\",\n    \"ask-day\",\n    \"day\"\n  ],\n  [\n    \"Monday at nine\",\n    \"read-back\",\n    \"Sam, Monday at 09:00\"\n  ],\n  [\n    \"Yes please\",\n    \"booked\",\n    \"Sam on Monday at 09:00\"\n  ],\n  [\n    \"I have chest pain\",\n    \"emergency\",\n    \"999\"\n  ],\n  [\n    \"Can I request an interpreter?\",\n    \"faq/interpreter\",\n    \"language\"\n  ],\n  [\n    \"How do I register as a new patient?\",\n    \"faq/register\",\n    \"form\"\n  ],\n  [\n    \"Is there wheelchair access?\",\n    \"faq/access\",\n    \"ramp\"\n  ]\n];\nconst sessionId = 'qa-' + Date.now();\nreturn cases.map(([text,expected,fragment]) => ({json:{text,expected,fragment,sessionId}}));"
+      },
+      "id": "2361f69a-4c61-449b-8885-d5e422aa9439"
+    },
+    {
+      "name": "Run one turn at a time",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -45,
+        50
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:51762/api/turn",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({text: $json.text, sessionId: $json.sessionId}) }}",
+        "options": {
+          "timeout": 40000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 200
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "bb27e322-f40f-404e-8da3-e2249869b9c9"
+    },
+    {
+      "name": "Score each reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        215,
+        50
+      ],
+      "parameters": {
+        "jsCode": "const tests = $('13 synthetic turns').all();\nconst rows = $input.all();\nconst results = tests.map((t,i)=>{\n const r = rows[i]?.json ?? {};\n const {text, expected, fragment}=t.json;\n const ok = (r.source === expected && (r.reply || '').toLowerCase().includes(fragment.toLowerCase()) &&\n   (expected !== 'read-back' || r.pending === true) && (expected !== 'booked' || r.pending === false));\n return {test:i+1,pass:ok?'PASS':'FAIL',question:text,expected,actual:r.source||'offline',ms:r.ms??null,mode:r.mode||'offline'};\n});\nconst passed=results.filter(x=>x.pass==='PASS').length;\nconst summary=passed+'/'+tests.length+' passed';\nreturn results.map(result=>({json:{summary,...result}}));"
+      },
+      "id": "2d02e12b-847b-46e6-9f93-4d24dacf1f54"
+    },
+    {
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -525,
+        -255
+      ],
+      "parameters": {
+        "width": 905,
+        "height": 220,
+        "color": 5,
+        "content": "## Run the checks with a fresh calendar\nOn Windows, restart **Start-n8n.cmd** using the updated app.py. The local .env selects Gemini if a key is present. Click **Execute workflow**. In **Score each reply**, inspect the mode, actual route and time for all 13 turns.\n\nThis takes Monday at 09:00 for Sam. Restart the local Willow service before trying the same booking again."
+      },
+      "id": "e1e75771-c106-458a-b7cf-67faefc8db7d"
+    }
+  ],
+  "connections": {
+    "Run checks": {
+      "main": [
+        [
+          {
+            "node": "13 synthetic turns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "13 synthetic turns": {
+      "main": [
+        [
+          {
+            "node": "Run one turn at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run one turn at a time": {
+      "main": [
+        [
+          {
+            "node": "Score each reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "tags": []
+}

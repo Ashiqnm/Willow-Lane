@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Willow Lane · Voice reception</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172940;--muted:#586a7f;--edge:#dce5ed;--blue:#254fce;--tint:#ecf2ff;--green:#13705c}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fb;color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;font-weight:600}
+button:hover{filter:brightness(.94)}
+button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:3px solid #79a6ff;outline-offset:3px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+nav,header,.row,.brand,.mode,.control,form,.identity,.tag,.slotrow,footer{display:flex;align-items:center}
+nav,header,.row,footer{justify-content:space-between;gap:12px}
+nav{max-width:1170px;margin:auto;padding:20px 28px}
+.top{background:#fff;border-bottom:1px solid var(--edge)}
+.brand{font-weight:700;font-size:19px;gap:11px;letter-spacing:-.55px}
+.logo,.avatar{display:grid;place-items:center;background:#214dc9;color:white;border-radius:12px;width:39px;height:39px;flex:none}
+.logo svg{width:29px;height:29px}
+.control,.mode{gap:8px;font-size:13px;color:var(--muted);padding:8px 11px;border-radius:10px}
+.control:hover{background:#eff3f8}
+.mode{background:#edf6f3;color:var(--green);font-weight:600}
+.mode.waiting{color:#70500a;background:#fff3d8}
+.mode.waiting .dot{background:#c58912}
+#connectHelp{padding:12px 16px;background:#fff3d8;border-radius:12px;margin:0 0 14px;color:#664512}
+#connectHelp button,#connectHelp a{color:var(--blue);margin-left:10px;font-weight:600}
+.dot{height:7px;width:7px;background:#259578;border-radius:50%}
+main{max-width:1170px;margin:0 auto;padding:30px 28px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,3vw,37px);letter-spacing:-1.5px;line-height:1.2;font-weight:650}
+header{margin-bottom:23px}
+header p{color:var(--muted);margin-top:6px}
+.layout{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(298px,1fr);gap:22px}
+.panel{background:white;border:1px solid var(--edge);border-radius:20px;box-shadow:0 5px 18px #20355c05;overflow:hidden}
+.conversation{display:flex;flex-direction:column;min-height:515px;height:clamp(535px,calc(100vh - 278px),780px)}
+.agent{padding:19px 24px;border-bottom:1px solid var(--edge);background:linear-gradient(115deg,#fff,#eff4ff);position:relative;overflow:hidden}
+.identity{gap:13px}
+.avatar{border-radius:50%;width:48px;height:48px;background:#254fce;box-shadow:0 0 0 5px #e4ecff}
+.avatar svg{width:28px;height:28px}
+h2{font-size:18px;font-weight:650;letter-spacing:-.35px}
+#status{font-size:13px;color:var(--muted)}
+.wave{display:flex;gap:3px;align-items:center;max-width:38%;height:46px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 19%,#000 81%,transparent)}
+.wave i{display:block;background:#7095ed;width:3px;border-radius:4px;flex:none}
+.active i{animation:pulse .76s ease-in-out infinite alternate;background:#2e5fdf}
+@keyframes pulse{from{transform:scaleY(.25)}to{transform:scaleY(1.25)}}
+#thread{flex:1;overflow-y:auto;padding:23px 24px 6px;scrollbar-width:thin}
+.entry{margin-bottom:16px;max-width:86%;width:fit-content}
+.bubble{padding:13px 16px;background:#f0f4f9;border-radius:4px 16px 16px 16px;font-size:16px;line-height:1.52;overflow-wrap:anywhere}
+.mine{margin-left:auto}
+.mine .bubble{background:var(--blue);color:white;border-radius:16px 4px 16px 16px}
+.urgent .bubble{background:#ffefeb;color:#962a1f;border:1px solid #f3c4bc}
+.tag{margin-top:6px;font-size:12px;color:var(--muted);gap:7px;flex-wrap:wrap}
+.replay{display:flex;padding:3px;color:#355daf}
+.replay svg{width:15px;height:15px}
+.composer{padding:9px 22px 18px}
+.diagnostic{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:9px;flex-wrap:wrap}
+.diagnostic button{color:var(--blue)}
+.diagnostic meter{width:63px}
+#ideas{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px}
+#ideas button,.slotrow button{border:1px solid #d2defb;color:#254fb9;border-radius:20px;background:#f7faff;padding:7px 12px;font-size:13px}
+form{gap:9px;border:1px solid #cdd9e6;border-radius:16px;padding:7px 8px 7px 15px;background:#fff}
+form:focus-within{border-color:#7e9bea;box-shadow:0 0 0 3px #e8efff}
+input{border:0;outline:none!important;min-width:0;flex:1;padding:8px 0;font-size:16px}
+input::placeholder{color:#6a798d}
+#talk,#send{display:flex;align-items:center;justify-content:center;border-radius:11px;gap:7px;padding:0 13px;height:43px;background:var(--tint);color:var(--blue)}
+#send{width:43px;padding:0;background:var(--blue);color:white}
+#talk[aria-pressed=true]{color:#a92520;background:#ffebe8}
+aside{display:flex;flex-direction:column;gap:18px}
+aside .panel{padding:21px 22px}
+aside h2{display:flex;gap:10px;align-items:center}
+aside h2 svg{color:var(--blue)}
+#phase{font-size:12px;font-weight:600;border-radius:20px;padding:4px 9px;color:#50657b;background:#f0f4f8}
+#phase.ready{background:#fff3d8;color:#8a560b}
+#phase.done{background:#e3f6ef;color:var(--green)}
+dl{margin:15px 0 0;display:grid;grid-template-columns:auto 1fr;row-gap:8px;font-size:14px}
+dt,small,footer{color:var(--muted)}
+dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}
+.availability{flex:1}
+small{display:block;margin:6px 0 14px;font-size:13px}
+#slots{display:grid;gap:15px}
+h3{font-size:14px;font-weight:600}
+.slotrow{gap:8px;margin-top:7px}
+.slotrow button{border-radius:9px;flex:1;padding:7px 5px;background:white;font-size:14px;font-variant-numeric:tabular-nums}
+.slotrow button.chosen{background:var(--blue);color:white}
+footer{margin-top:18px;font-size:12.5px;align-items:flex-start;flex-wrap:wrap}
+footer strong{font-weight:600;color:#374961}
+@media(max-width:810px){
+ .layout{grid-template-columns:1fr;gap:15px}
+ .conversation{height:clamp(465px,66svh,640px);min-height:0}
+ nav,main{padding:16px}
+ .mode,.control{font-size:12px;padding:7px}
+ aside{gap:15px}header{margin-bottom:16px}
+ #thread{padding:16px}.agent{padding:15px 18px}
+ .composer{padding:9px 13px 14px}
+ #ideas button{font-size:12px;padding:6px 9px}
+}
+@media(max-width:550px){
+ .brand{font-size:16px;gap:7px}.logo{width:33px;height:33px}.logo svg{width:25px;height:25px}
+ .row{gap:6px}.mode{padding:5px 7px}.mode .dot{display:none}
+ #voiceLabel,#resetLabel{display:none}header p{font-size:13px}
+ #talk{padding:0 9px;font-size:13px}.bubble{font-size:15px}.entry{max-width:95%}
+ .wave{max-width:24%}form{gap:6px;padding-left:10px}
+}
+@media(prefers-reduced-motion:reduce){.active i{animation:none}}
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true"><defs>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="bars" viewBox="0 0 24 24"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10M21 10v4"/></symbol>
+</defs></svg>
+<div class="top"><nav>
+<div class="brand"><span class="logo"><svg viewBox="0 0 30 30"><path d="M15 25V13m0 2Q5 15 5 5q10 0 10 10ZM15 20q0-11 11-11 0 11-11 11ZM15 24Q6 24 5 17q9 0 10 7Z"/></svg></span>Willow Lane Surgery</div>
+<div class="row">
+<div class="mode" id="modePill" role="status"><span class="dot"></span><span id="modeLabel">{{ 'Checking n8n…' if 'n8n' in mode else mode + ' mode' }}</span></div>
+<button class="control" id="voice" aria-label="Spoken replies" aria-pressed="true"><svg><use href="#sound"/></svg><span id="voiceLabel">Sound on</span></button>
+</div></nav></div>
+<main>
+<header><div><h1>Voice reception</h1><p>Ask a question or book a demo appointment.</p></div>
+<button class="control" id="reset" aria-label="New conversation" title="Discard this conversation. Booked slots stay taken."><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></svg><span id="resetLabel">New conversation</span></button></header>
+<div id="connectHelp" role="alert" hidden><span id="connectError"></span>
+<a href="http://localhost:5678/" target="_blank" rel="noopener noreferrer">Open n8n</a>
+<button type="button" id="retry">Retry</button></div>
+<div class="layout">
+<section class="panel conversation" aria-label="Conversation">
+<div class="agent row"><div class="identity"><span class="avatar"><svg><use href="#bars"/></svg></span>
+<div><h2>Willow</h2><p id="status" role="status">Ready to help</p></div></div><div class="wave" id="wave" aria-hidden="true"></div></div>
+<div id="thread" role="log" aria-live="polite"></div>
+<div class="composer"><div id="ideas"></div>
+<form id="form"><input id="message" maxlength="300" aria-label="Message" placeholder="Type a message…" autocomplete="off">
+<button type="button" id="talk" aria-pressed="false" title="Speak one sentence"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-3 0h6"/></svg><span id="micLabel">Speak</span></button>
+<button id="send" aria-label="Send" title="Send"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></form>
+<div class="diagnostic"><button type="button" id="micTest">Test mic</button>
+<meter id="level" min="0" max="1" value="0" hidden aria-label="Input volume"></meter>
+<span id="hint" role="status">Or click the text box and press Windows + H.</span></div>
+</div>
+</section>
+<aside>
+<section class="panel"><div class="row"><h2>Appointment</h2><span id="phase">Not started</span></div>
+<dl><dt>Name</dt><dd id="name">—</dd><dt>Day</dt><dd id="day">—</dd><dt>Time</dt><dd id="time">—</dd></dl></section>
+<section class="panel availability"><h2><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-10 5 2 2 4-4"/></svg>Free appointments</h2>
+<small>Choose a time to suggest it in the chat.</small><div id="slots"></div></section>
+</aside></div>
+<footer><span><strong>Fictional UK surgery.</strong> Use made-up details only. No medical advice or real bookings.</span>
+<span>{{ 'Local text processing.' if 'Practice' in mode else 'Text goes to Gemini.' }} Chrome may process audio online.</span></footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const synth = window.speechSynthesis;
+let sound = !!synth, busy = false, listening = false, rec = null, speaking = null;
+const initial = {{ free|tojson }};
+const mode = {{ mode|tojson }};
+const usesN8n = mode.startsWith('n8n + ');
+function connectionState(connected, error=''){
+  if(!usesN8n)return;
+  $('modeLabel').textContent=connected?'n8n connected · '+mode.slice(6):(error?'n8n offline':'Checking n8n…');
+  $('modePill').classList.toggle('waiting',!connected);
+  $('connectHelp').hidden=!error;
+  $('connectError').textContent=error;
+}
+async function connectWorkflow(){
+  if(busy||listening||testing)return;
+  busy=true;controls();connectionState(false);status('Connecting to n8n…',true);
+  try{
+    const response=await fetch('/api/connect',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    const data=await response.json();
+    if(!response.ok)throw Error(data.error);
+    connectionState(true);slots(data.free);
+    if(!$('thread').children.length)bubble(data.reply,false,'n8n · welcome · '+data.ms+' ms');
+    status('Ready to help');
+  }catch(error){
+    connectionState(false,error.message||'Check that Willow and n8n are running.');
+    status('Waiting for n8n');
+  }finally{busy=false;controls()}
+}
+const starter = [['Opening hours','What time do you open?'],['Parking','Where can I park?'],['Book a visit',"I'd like an appointment"]];
+for(let i=0;i<43;i++){
+  const bar=document.createElement('i');
+  bar.style.height=(4+Math.pow(Math.sin(i*.32),2)*(12+25*Math.pow(Math.cos(i*.15),2)))+'px';
+  bar.style.animationDelay=(-i*.09)+'s';
+  $('wave').append(bar);
+}
+function status(text,active=false){
+  $('status').textContent=text;
+  $('wave').classList.toggle('active',active);
+}
+function stopAudio(){
+  speaking=null;
+  if(synth) synth.cancel();
+}
+function speak(text){
+  if(!sound || listening || !synth) return;
+  stopAudio();
+  const speech=new SpeechSynthesisUtterance(text.replace(/\b999\b/g,'nine nine nine'));
+  speech.lang='en-GB';
+  speaking=speech;
+  speech.onstart=()=>{if(speaking===speech)status('Speaking…',true)};
+  speech.onend=()=>{if(speaking===speech)status('Ready to help')};
+  speech.onerror=()=>{if(speaking===speech)status('Audio unavailable · read below')};
+  synth.speak(speech);
+}
+function voiceState(){
+  $('voice').setAttribute('aria-pressed',String(sound));
+  $('voiceLabel').textContent=sound?'Sound on':'Sound off';
+  $('voice').querySelector('use').setAttribute('href',sound?'#sound':'#mute');
+  $('voice').disabled=!synth;
+}
+$('voice').onclick=()=>{
+  sound=!sound;voiceState();
+  if(!sound){stopAudio();if(!busy&&!listening)status('Ready to help')}
+};
+function bubble(text,mine=false,label='',urgent=false){
+  const entry=document.createElement('div');
+  entry.className='entry'+(mine?' mine':'')+(urgent?' urgent':'');
+  const content=document.createElement('div');content.className='bubble';
+  content.textContent=text;entry.append(content);
+  if(!mine){
+    const tag=document.createElement('div');tag.className='tag';
+    tag.textContent=label;
+    if(synth){
+      const play=document.createElement('button');play.className='replay';
+      play.setAttribute('aria-label','Read reply aloud');play.title='Read reply aloud';
+      play.innerHTML='<svg><use href="#sound"/></svg>';
+      play.onclick=()=>{if(!busy&&!listening){sound=true;voiceState();speak(text)}};
+      tag.append(play);
+    }
+    entry.append(tag);
+  }
+  $('thread').append(entry);
+  $('thread').scrollTop=$('thread').scrollHeight;
+}
+function buttons(parent,pairs){
+  parent.replaceChildren();
+  for(const [label,msg,selected] of pairs){
+    const button=document.createElement('button');button.textContent=label;
+    if(selected)button.className='chosen';
+    button.onclick=()=>sendMessage(msg);parent.append(button);
+  }
+}
+function slots(free,draft){
+  $('slots').replaceChildren();
+  for(const [day,times] of Object.entries(free)){
+    if(!times.length)continue;
+    const block=document.createElement('div'), title=document.createElement('h3'), row=document.createElement('div');
+    title.textContent=day;row.className='slotrow';
+    buttons(row,times.map(t=>[t,day+' at '+t,draft?.day===day&&draft?.time===t]));
+    block.append(title,row);$('slots').append(block);
+  }
+  if(!$('slots').children.length)$('slots').textContent='All demo slots are taken.';
+}
+function update(result){
+  const {draft,source,pending}=result, booked=source==='booked';
+  if(!booked)for(const field of ['name','day','time']) $(field).textContent=draft?.[field]||'—';
+  $('phase').textContent=booked?'Booked':pending?'Please confirm':draft?'In progress':'Not started';
+  $('phase').className=booked?'done':pending?'ready':'';
+  slots(result.free,draft);
+  let choices=starter;
+  if(pending)choices=[['Yes, book it','Yes please'],['Change day','Change the day'],['Cancel','Cancel']];
+  else if(draft&&!draft.name)choices=[['Use Sam','My name is Sam'],['Cancel','Cancel']];
+  else if(draft)choices=[['Cancel','Cancel']];
+  buttons($('ideas'),choices);
+}
+function controls(){
+  $('talk').disabled=busy||testing||!Recognition;
+  $('micTest').disabled=busy||listening||testing;
+  $('talk').setAttribute('aria-pressed',String(listening));
+  $('micLabel').textContent=listening?'Stop':'Speak';
+  $('message').disabled=$('send').disabled=$('reset').disabled=busy||listening;
+  for(const b of document.querySelectorAll('#ideas button,#slots button')) b.disabled=busy||listening;
+}
+async function sendMessage(text){
+  text=text.trim();
+  if(!text||busy||listening)return;
+  stopAudio();busy=true;controls();$('message').value='';
+  bubble(text,true);status('Checking…',true);
+  const start=performance.now();
+  try{
+    const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+    if(!response.ok)throw new Error();
+    const result=await response.json();
+    const offline=['workflow-offline','bridge-offline'].includes(result.source);
+    connectionState(!offline,offline?'Check your local workflow and click Retry.':'');
+    const source=result.source.startsWith('faq/')?'FAQ · '+result.source.slice(4):result.source.replaceAll('-',' ');
+    const score=result.score===null?'':' · cosine '+result.score.toFixed(2);
+    const local=['emergency','medical','cancelled','booked','no-confirmation'].includes(result.source);
+    const label=(local?'Python':mode)+' · '+source+score+' · '+result.ms+' ms';
+    bubble(result.reply,false,label,result.source==='emergency');
+    update(result);status('Ready to help');speak(result.reply);
+  }catch{
+    const msg='Connection lost. I cannot verify the booking status. Please check with reception.';
+    bubble(msg,false,'Browser · '+Math.round(performance.now()-start)+' ms');
+    status('Connection lost');speak(msg);
+  }finally{busy=false;controls();$('message').focus()}
+}
+$('form').onsubmit=e=>{e.preventDefault();sendMessage($('message').value)};
+$('reset').onclick=()=>{stopAudio();location.reload()};
+$('talk').onclick=()=>{
+  if(listening){rec.stop();return}
+  if(!Recognition||busy)return;
+  stopAudio();
+  rec=new Recognition();rec.lang='en-GB';rec.interimResults=true;rec.continuous=false;
+  let transcript='',partial='',failure='';
+  rec.onaudiostart=()=>status('Listening · speak now',true);
+  rec.onspeechstart=()=>status('Hearing speech…',true);
+  rec.onresult=e=>{
+    const result=e.results[0];
+    partial=result[0].transcript.trim();
+    if(result.isFinal)transcript=partial;
+    else status('Hearing “'+partial.slice(0,32)+'”',true);
+  };
+  rec.onerror=e=>{
+    const reasons={'not-allowed':'Mic blocked · check site permission',
+      'service-not-allowed':'Voice service blocked · type instead',
+      'no-speech':'No speech heard · check your mic',
+      'audio-capture':'No mic available · check Windows input',
+      'network':'Voice service offline · type instead'};
+    failure=reasons[e.error]||'Speech unavailable · type instead';
+  };
+  rec.onend=()=>{
+    listening=false;controls();
+    if(failure||!transcript){
+      if(partial&&!$('message').value){
+        $('message').value=partial;status('Check the text, then press Send');
+      }else status(failure||'No words captured · try Speak again');
+      return;
+    }
+    sendMessage(transcript);
+  };
+  try{rec.start();listening=true;controls();status('Starting microphone…',true)}
+  catch{listening=false;controls();status('Mic unavailable · type instead')}
+};
+let testing=false;
+$('micTest').onclick=async()=>{
+  if(busy||listening||testing)return;
+  testing=true;stopAudio();controls();
+  let stream,ctx,peak=0;
+  const hint=$('hint'),level=$('level');
+  hint.textContent='Allow microphone access for this page.';
+  try{
+    ctx=new AudioContext();
+    await ctx.resume();
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const analyser=ctx.createAnalyser();
+    ctx.createMediaStreamSource(stream).connect(analyser);
+    const buffer=new Float32Array(analyser.fftSize);
+    level.hidden=false;hint.textContent='Speak for 4 seconds · local volume check only';
+    const start=performance.now();
+    while(performance.now()-start<4000){
+      analyser.getFloatTimeDomainData(buffer);
+      const amplitude=Math.sqrt(buffer.reduce((sum,x)=>sum+x*x,0)/buffer.length);
+      level.value=Math.min(1,amplitude*14);peak=Math.max(peak,amplitude);
+      await new Promise(resolve=>setTimeout(resolve,80));
+    }
+    hint.textContent=peak>0.006?'Sound detected. Try Speak or use Windows + H.':'Very quiet. Check Windows Settings → System → Sound → Input.';
+  }catch(error){
+    hint.textContent=error.name==='NotAllowedError'?'Allow microphone access for this site in Chrome.':'No mic available. Check the Windows input device.';
+  }finally{
+    if(stream)stream.getTracks().forEach(track=>track.stop());
+    if(ctx)ctx.close();
+    testing=false;level.hidden=true;controls();
+  }
+};
+window.addEventListener('pagehide',stopAudio);
+voiceState();controls();slots(initial);buttons($('ideas'),starter);
+if(!Recognition) status('Voice input unavailable · type below');
+if(usesN8n){
+  $('retry').onclick=connectWorkflow;
+  connectWorkflow();
+}else{
+  bubble("Hello, I’m Willow, the virtual receptionist at Willow Lane Surgery. How can I help you today?",false,'Welcome · local');
+}
+</script>
+</body>
+</html>
