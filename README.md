@@ -140,3 +140,8 @@ Practice uses rule-based parsing and binary topic vectors. Gemini mode sends ord
 This is a single-process development server bound to loopback. Fixed weekdays stand in for a demo week. Sessions share an in-memory calendar and turns are serialised. There is no identity verification, secure patient storage, real telephony, clinician escalation or production deployment. English phrase checks can miss emergencies and can overreact to negation. Never depend on it for real care. The emergency message is a deliberately conservative UK demo rule. [NHS emergency guidance](https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/)
 
 The public example has a blank key. Keep the private `.env`, virtual environment and work folder out of Git and any ZIP you share. See [EXPLAIN.md](EXPLAIN.md) for the architecture and code walkthrough and [N8N.md](N8N.md) for workflow setup.
+
+
+## Licence
+
+© 2026 Ashiq NM. All rights reserved. No permission to use, copy, run, modify or distribute this code without written permission. See [LICENSE](LICENSE).
